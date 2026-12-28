@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mây Đi Ủng nhảy múa</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:16px}
+h1{font-size:22px;text-align:center}
+button{padding:8px 4px;font:inherit;font-size:14px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#3a7ca5;color:#fff}
+.a{animation-duration:.8s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
+.body{animation-name:sway;transform-origin:190px 220px}
+.l{animation-name:kl;transform-origin:160px 180px}
+.r{animation-name:kr;transform-origin:220px 180px}
+.n{animation-name:up}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes kl{from{transform:rotate(0)}to{transform:rotate(30deg)}}
+@keyframes kr{from{transform:rotate(-30deg)}to{transform:rotate(0)}}
+@keyframes up{from{transform:translateY(14px)}to{transform:translateY(-22px)}}
+.still .a{animation-play-state:paused}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>
+</head>
+<body>
+<h1>Mây Đi Ủng</h1>
+<svg id="s" width="100%" viewBox="0 0 380 270" role="img" aria-label="Đám mây đi ủng đang nhảy">
+<g class="a l"><path d="M160 180V230" stroke="#3a7ca5" stroke-width="8"/><path d="M150 224h18v26h-32q-2-14 14-14z" fill="#f2b632"/></g>
+<g class="a r"><path d="M220 180V230" stroke="#3a7ca5" stroke-width="8"/><path d="M212 224h18v12q16 0 14 14h-32z" fill="#f2b632"/></g>
+<g class="a body"><path d="M120 140Q80 130 80 90M260 140Q300 130 305 90" fill="none" stroke="#3a7ca5" stroke-width="8" stroke-linecap="round"/>
+<g fill="#7cc6e8"><circle cx="145" cy="145" r="42"/><circle cx="185" cy="115" r="55"/><circle cx="232" cy="142" r="45"/><rect x="145" y="140" width="90" height="47"/></g>
+<circle cx="167" cy="135" r="6" fill="#1d2b3a"/><circle cx="213" cy="135" r="6" fill="#1d2b3a"/><path d="M172 153q18 22 36 0z" fill="#1d2b3a"/></g>
+<g class="a n" fill="#8e6fd1"><ellipse cx="45" cy="180" rx="9" ry="7"/><path d="M52 180v-34l14 8" stroke="#8e6fd1" stroke-width="3" fill="none"/></g>
+<g class="a n" fill="#e0685a" style="animation-delay:-.4s"><ellipse cx="325" cy="180" rx="9" ry="7"/><path d="M332 180v-34l14 8" stroke="#e0685a" stroke-width="3" fill="none"/></g>
+</svg>
+<div class="row"><button id="p">Phát</button><button id="x">Bài kế</button><button id="m" aria-pressed="true">Xáo trộn: bật</button></div>
+<div class="row"><label for="v">Âm lượng</label><input id="v" type="range" min="0" max="100" value="60" style="flex:1"></div>
+<div class="g" id="songs"></div>
+<div class="g" id="fx"></div>
+<script>
+const $=id=>document.getElementById(id),s=$('s'),p=$('p'),v=$('v'),m=$('m');
+s.classList.add('still');
+let C,M,timer,i=0,cur=null,paused=false,shuffle=true,bag=[];
+function init(){if(!C){C=new (window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=v.value/100;M.connect(C.destination)}}
+function tone(f,d,type='sine',vol=.25,end,delay=0){const t=C.currentTime+delay,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(M);o.start(t);o.stop(t+d)}
+function noise(d,freq,vol,delay=0){const t=C.currentTime+delay,b=C.createBuffer(1,C.sampleRate*d,C.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=Math.random()*2-1;const n=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(M);n.start(t)}
+const W={s:'sine',t:'triangle',q:'square',w:'sawtooth'};
+const songs=[
+['Vui',200,'t','C E G E A G E D C D E G D E C -'],
+['Ru êm',420,'s','G A C - A G E - D E G A G - C -'],
+['Điện tử',140,'q','E E - G E - B A E E - d B A G -'],
+['Phiêu lưu',220,'w','C E G c B G A - F A c f e c d -'],
+['Nắng sớm',240,'t','E G A c A G E - D E G A E D C -'],
+['Mưa phùn',380,'s','A - E G F - D - G - D F E - C -'],
+['Đua xe',120,'q','C C G G A c A G F A F D E G c -'],
+['Bánh kẹo',180,'t','c G E G c d e - f d B d c G c -'],
+['Biển xanh',330,'s','C G c - B G E - A, E A - G D G -'],
+['Robot',160,'q','C - C G, C - E - D - D A, G, - B, -'],
+['Rừng đêm',300,'t','A, C E - D C B, - A, C F - E D B, -'],
+['Lễ hội',170,'w','G G c - e c G - A B c d e d c -'],
+['Vũ trụ',450,'s','C d G - E e B - F f c - G d g -'],
+['Nhảy lò cò',210,'t','F A F c A F G - E G E B G E F -']];
+const semi={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function hz(x){if(x==='-')return 0;const up=x[0]!==x[0].toUpperCase();return 261.63*Math.pow(2,(semi[x[0].toUpperCase()]+(up?12:0)-(x[1]===','?12:0))/12)}
+function step(){if(shuffle&&i>=48){next();return}const [,,w,str]=songs[cur],f=hz(str.split(' ')[i%16]),q=w==='q'||w==='w'?.07:.2;if(f)tone(f,.3,W[w],q);if(i%2===0)tone(i%8<4?131:196,.25,'sine',.3);if(i%4===2&&songs[cur][1]<300)noise(.08,6000,.2);i++}
+function mark(){[...$('songs').children].forEach((c,k)=>c.setAttribute('aria-pressed',k===cur))}
+function run(){clearInterval(timer);paused=false;C.resume();p.textContent='Tạm dừng';s.classList.remove('still');timer=setInterval(step,songs[cur][1])}
+function play(k){init();cur=k;i=0;mark();run()}
+function next(){if(!shuffle){play(cur===null?0:(cur+1)%songs.length);return}if(!bag.length)bag=songs.map((_,k)=>k).filter(k=>k!==cur);play(bag.splice(Math.floor(Math.random()*bag.length),1)[0])}
+function add(box,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(box).appendChild(b)}
+songs.forEach((x,k)=>add('songs',x[0],()=>play(k)));
+p.onclick=()=>{if(cur===null){init();next()}else if(paused){run()}else{paused=true;clearInterval(timer);C.suspend();s.classList.add('still');p.textContent='Tiếp tục'}};
+$('x').onclick=()=>{init();next()};
+m.onclick=()=>{shuffle=!shuffle;bag=[];i=0;m.setAttribute('aria-pressed',shuffle);m.textContent='Xáo trộn: '+(shuffle?'bật':'tắt')};
+v.oninput=()=>{if(M)M.gain.value=v.value/100};
+const fx={
+'Trống':()=>tone(150,.3,'sine',.8,40),
+'Vỗ tay':()=>{[0,.03,.06].forEach(d=>noise(.1,1500,.8,d))},
+'Boing':()=>tone(120,.5,'triangle',.5,600),
+'Laser':()=>tone(1500,.3,'sawtooth',.2,100),
+'Mưa':()=>{for(let k=0;k<60;k++)noise(.05,3000+Math.random()*4000,.3,k*.03)},
+'Sấm':()=>noise(2,90,3),
+'Chim':()=>{[0,.15,.3].forEach(d=>tone(2000,.1,'sine',.3,3500,d))},
+'Mèo':()=>{tone(500,.25,'sawtooth',.15,900);tone(900,.5,'sawtooth',.15,450,.25)},
+'Chuông':()=>{tone(880,1.5,'sine',.3);tone(1760,1,'sine',.15)},
+'Bong bóng':()=>{[0,.12,.22].forEach((d,k)=>tone(300+k*120,.1,'sine',.4,900+k*200,d))},
+'Xu':()=>{tone(988,.1,'square',.15);tone(1319,.4,'square',.15,null,.09)},
+'Còi':()=>tone(700,.6,'square',.12,1400)};
+Object.keys(fx).forEach(k=>add('fx',k,()=>{init();if(paused)run();C.resume();fx[k]()}));
+</script>
+</body>
+</html>
