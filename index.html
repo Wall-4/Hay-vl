@@ -46,5 +46,33 @@ $('p').onclick=()=>play(cur);
 $('s').onclick=stop;
 $('m').onclick=()=>{ mix=!mix; $('m').textContent='Xáo trộn: '+(mix?'bật':'tắt'); };
 </script>
+  <style>
+html{background:#ff4fa3}
+body{background:linear-gradient(#ff8cc6,#c2185b,#7b1fa2) fixed;overflow-x:hidden}
+*{box-sizing:border-box}
+#g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fx{position:fixed;top:-10vh;z-index:-1;pointer-events:none;animation:fall linear infinite}
+.tw{top:auto;animation:twinkle ease-in-out infinite alternate}
+@keyframes fall{to{transform:translateY(120vh) rotate(720deg)}}
+@keyframes twinkle{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.4) rotate(90deg)}}
+</style>
+<script>
+const icons=['✨','⭐','🌟','💖','✦','★','🎀','🌸','◆'];
+const colors=['#fff','#ffd700','#ffc0e0','#7df9ff'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+for(let i=0;i<70;i++){
+  const e=document.createElement('span');
+  const twinkle=i%2===0;
+  e.className=twinkle?'fx tw':'fx';
+  e.textContent=pick(icons);
+  e.style.left=Math.random()*95+'vw';
+  if(twinkle) e.style.top=Math.random()*95+'vh';
+  e.style.color=pick(colors);
+  e.style.fontSize=10+Math.random()*20+'px';
+  e.style.animationDuration=(twinkle?0.6+Math.random():4+Math.random()*6)+'s';
+  e.style.animationDelay=-Math.random()*10+'s';
+  document.body.appendChild(e);
+}
+</script>
 </body>
 </html>
