@@ -1,0 +1,57 @@
+name: IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Tao IPA
+        run: |
+          mkdir -p Payload/HayVL.app
+          cat > App.swift <<'EOF'
+          import UIKit
+          import WebKit
+
+          @main
+          class AppDelegate: UIResponder, UIApplicationDelegate {}
+
+          @objc(SceneDelegate)
+          class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+            var window: UIWindow?
+            func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+                       options: UIScene.ConnectionOptions) {
+              guard let ws = scene as? UIWindowScene else { return }
+              let config = WKWebViewConfiguration()
+              config.mediaTypesRequiringUserActionForPlayback = []
+              let web = WKWebView(frame: .zero, configuration: config)
+              web.load(URLRequest(url: URL(string: "https://wall-4.github.io/Hay-vl/")!))
+              let vc = UIViewController()
+              vc.view = web
+              window = UIWindow(windowScene: ws)
+              window?.rootViewController = vc
+              window?.makeKeyAndVisible()
+            }
+          }
+          EOF
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library -module-name HayVL App.swift -o Payload/HayVL.app/HayVL
+          python3 - <<'EOF'
+          import plistlib
+          info = dict(
+            CFBundleExecutable='HayVL', CFBundleIdentifier='com.wall4.hayvl',
+            CFBundleName='HayVL', CFBundleDisplayName='HayVL',
+            CFBundlePackageType='APPL', CFBundleVersion='1',
+            CFBundleShortVersionString='1.0', MinimumOSVersion='15.0',
+            CFBundleSupportedPlatforms=['iPhoneOS'], DTPlatformName='iphoneos',
+            LSRequiresIPhoneOS=True, UIDeviceFamily=[1], UILaunchScreen={},
+            UIApplicationSceneManifest={
+              'UIApplicationSupportsMultipleScenes': False,
+              'UISceneConfigurations': {'UIWindowSceneSessionRoleApplication': [
+                {'UISceneConfigurationName': 'Default',
+                 'UISceneDelegateClassName': 'SceneDelegate'}]}})
+          with open('Payload/HayVL.app/Info.plist', 'wb') as f:
+            plistlib.dump(info, f)
+          EOF
+          zip -r HayVL.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HayVL
+          path: HayVL.ipa
