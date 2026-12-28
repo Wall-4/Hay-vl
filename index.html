@@ -5,27 +5,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toàn gay haha</title>
 <style>
-body{font-family:system-ui;max-width:420px;margin:auto;padding:16px;text-align:center;background:#111;color:#fff}
-img{width:240px;height:240px;border-radius:50%;object-fit:cover;object-position:50% 30%;margin:20px}
+*{box-sizing:border-box}
+html{background:#c2185b}
+body{font-family:system-ui;max-width:420px;margin:auto;padding:16px;text-align:center;color:#fff;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(160deg,#ff9ed2,#ff3d94,#8e24aa,#ff6fb5);background-size:300% 300%;animation:bg 8s ease infinite alternate}
+@keyframes bg{to{background-position:100% 100%}}
+.frame{width:250px;height:250px;margin:20px auto;border-radius:50%;padding:6px;background:conic-gradient(#fff,#ffd700,#ff4fa3,#7df9ff,#fff);box-shadow:0 0 35px #fff}
+img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 30%;display:block}
 .on{animation:d .5s ease-in-out infinite alternate}
-@keyframes d{from{transform:rotate(-15deg) translateY(0)}to{transform:rotate(15deg) translateY(-18px)}}
-button{padding:10px 4px;border-radius:8px;border:1px solid #666;background:#222;color:#fff;font-size:14px}
-#g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+@keyframes d{from{transform:rotate(-14deg)}to{transform:rotate(14deg) translateY(-18px) scale(1.06)}}
+h1{font-size:34px;text-shadow:0 0 8px #fff,0 0 20px #ff1493;animation:beat .7s infinite alternate}
+@keyframes beat{to{transform:scale(1.08)}}
+button{position:relative;overflow:hidden;padding:12px 6px;border-radius:16px;border:1px solid #fff9;background:#fff3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px #0003,inset 0 0 12px #fff6;color:#fff;font:600 14px system-ui;text-shadow:0 1px 4px #0008}
+button::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(90deg,transparent,#fffc,transparent);transform:skewX(-20deg);animation:shine 2.5s infinite}
+@keyframes shine{60%,100%{left:140%}}
+button:active{transform:scale(.93)}
+button.sel{background:#fff9;box-shadow:0 0 18px #fff}
+.row,#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+input{width:100%;accent-color:#fff}
+.fx{position:fixed;top:-10vh;z-index:-1;pointer-events:none;animation:fall linear infinite}
+.tw{animation:twinkle ease-in-out infinite alternate}
+@keyframes fall{to{transform:translateY(120vh) rotate(720deg)}}
+@keyframes twinkle{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.4) rotate(90deg)}}
 </style>
 </head>
 <body>
-<img id="a" src="anh.jpg" alt="Toàn nhảy múa">
-<h1>TOÀN GAY HAHA</h1>
-<button id="p">Phát</button>
-<button id="s">Tạm dừng</button>
-<button id="m">Xáo trộn: bật</button>
-<p>Âm lượng <input id="v" type="range" min="0" max="1" step="0.1" value="1"></p>
+<div class="frame" id="a"><img src="anh.jpg" alt="Toàn"></div>
+<h1>💖 TOÀN GAY HAHA 💖</h1>
+<div class="row">
+<button id="p">▶ Phát</button>
+<button id="s">⏸ Dừng</button>
+<button id="m">🔀 Trộn: bật</button>
+</div>
+<p>🔊 Âm lượng<input id="v" type="range" min="0" max="1" step="0.1" value="1"></p>
 <div id="g"></div>
 <script>
 const $=id=>document.getElementById(id);
-const list=[['Thường',1,1],['Chuột',2,1.3],['Khổng lồ',0.1,0.7],['Rap',1,2],
-['Ru ngủ',0.8,0.5],['Robot',0.3,1],['Em bé',1.8,0.9],['Vội',1.2,2.5],
-['Trầm',0.5,0.9],['Cao vút',2,0.8],['Chậm',1,0.4],['Vui',1.5,1.4]];
+const list=[['🙂 Thường',1,1],['🐭 Chuột',2,1.3],['🦖 Khổng lồ',0.1,0.7],['🎤 Rap',1,2],
+['😴 Ru ngủ',0.8,0.5],['🤖 Robot',0.3,1],['👶 Em bé',1.8,0.9],['🏃 Vội',1.2,2.5],
+['🐻 Trầm',0.5,0.9],['🐦 Cao vút',2,0.8],['🐢 Chậm',1,0.4],['🎉 Vui',1.5,1.4]];
 let cur=0,mix=true,run=0;
 function play(k){
   cur=k; const id=++run;
@@ -35,41 +53,26 @@ function play(k){
   u.onend=()=>{ if(id!==run) return;
     play(mix?(cur+1+Math.floor(Math.random()*(list.length-1)))%list.length:cur); };
   speechSynthesis.speak(u);
-  $('a').className='on';
+  $('a').classList.add('on');
+  [...$('g').children].forEach((b,i)=>b.classList.toggle('sel',i===k));
 }
-function stop(){ run++; speechSynthesis.cancel(); $('a').className=''; }
 list.forEach((x,k)=>{
   const b=document.createElement('button');
   b.textContent=x[0]; b.onclick=()=>play(k); $('g').appendChild(b);
 });
 $('p').onclick=()=>play(cur);
-$('s').onclick=stop;
-$('m').onclick=()=>{ mix=!mix; $('m').textContent='Xáo trộn: '+(mix?'bật':'tắt'); };
-</script>
-  <style>
-html{background:#ff4fa3}
-body{background:linear-gradient(#ff8cc6,#c2185b,#7b1fa2) fixed;overflow-x:hidden}
-*{box-sizing:border-box}
-#g{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fx{position:fixed;top:-10vh;z-index:-1;pointer-events:none;animation:fall linear infinite}
-.tw{top:auto;animation:twinkle ease-in-out infinite alternate}
-@keyframes fall{to{transform:translateY(120vh) rotate(720deg)}}
-@keyframes twinkle{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.4) rotate(90deg)}}
-</style>
-<script>
-const icons=['✨','⭐','🌟','💖','✦','★','🎀','🌸','◆'];
-const colors=['#fff','#ffd700','#ffc0e0','#7df9ff'];
+$('s').onclick=()=>{ run++; speechSynthesis.cancel(); $('a').classList.remove('on'); };
+$('m').onclick=()=>{ mix=!mix; $('m').textContent='🔀 Trộn: '+(mix?'bật':'tắt'); };
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 for(let i=0;i<70;i++){
-  const e=document.createElement('span');
-  const twinkle=i%2===0;
-  e.className=twinkle?'fx tw':'fx';
-  e.textContent=pick(icons);
+  const e=document.createElement('span'), tw=i%2===0;
+  e.className=tw?'fx tw':'fx';
+  e.textContent=pick(['✨','⭐','🌟','💖','✦','★','🎀','🌸','◆']);
   e.style.left=Math.random()*95+'vw';
-  if(twinkle) e.style.top=Math.random()*95+'vh';
-  e.style.color=pick(colors);
+  if(tw) e.style.top=Math.random()*95+'vh';
+  e.style.color=pick(['#fff','#ffd700','#ffc0e0','#7df9ff']);
   e.style.fontSize=10+Math.random()*20+'px';
-  e.style.animationDuration=(twinkle?0.6+Math.random():4+Math.random()*6)+'s';
+  e.style.animationDuration=(tw?0.6+Math.random():4+Math.random()*6)+'s';
   e.style.animationDelay=-Math.random()*10+'s';
   document.body.appendChild(e);
 }
