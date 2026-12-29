@@ -31,9 +31,9 @@ input{width:100%;accent-color:#fff}
 </head>
 <body>
 <div class="frame" id="a"><img src="anh.jpg" alt="Toàn"></div>
-<h1>💖 TOÀN GAY HAHA 💖</h1>
+<h1>💖 TOÀN BÊ ĐÊ 💖</h1>
 <div class="row">
-<button id="p">▶ Phát</button>
+<button id="p">▶ LA LÀNG</button>
 <button id="s">⏸ Dừng</button>
 <button id="m">🔀 Trộn: bật</button>
 </div>
@@ -48,7 +48,7 @@ let cur=0,mix=true,run=0;
 function play(k){
   cur=k; const id=++run;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance('toàn gay, toàn gay, ha ha');
+  const u=new SpeechSynthesisUtterance('toàn BÊ ĐE, toàn BÊ ĐÊ HAHA, BÊ ĐÊ ha');
   u.lang='vi-VN'; u.pitch=list[k][1]; u.rate=list[k][2]; u.volume=$('v').value;
   u.onend=()=>{ if(id!==run) return;
     play(mix?(cur+1+Math.floor(Math.random()*(list.length-1)))%list.length:cur); };
